@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lalaangan – Achievements</title>
+<script>
+  // Achievements is a popup layer, not a page. If opened directly, go to Profile.
+  if (window.top === window.self) { location.replace('profile.html'); }
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
+<style>
+  :root{
+    --bg:#f9ecd9; --bg-soft:#f3e2c7; --card:#fff7ea; --ink:#4a3426; --sub:#8c7561; --muted:#8c7561;
+    --line:#e4cfae; --accent:#ffa72b; --accent-ink:#3b2410; --leaf:#5a9f6e; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:transparent;
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+
+  /* full-screen sheet that slides up over the profile */
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);
+    transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.85,.3,1)}
+  body.is-open .screen{transform:none}
+  body.is-closing .screen{transform:translateY(100%);transition-duration:.26s}
+
+  .hd{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:18px 16px 14px;
+    background:var(--bg-soft);border-bottom:1px solid var(--line)}
+  .hd h1{font-size:21px;font-weight:700;flex:1}
+  .icon-btn{width:40px;height:40px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);
+    display:grid;place-items:center;transition:transform .15s}
+  .icon-btn:active{transform:scale(.92)}
+  .icon-btn svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+  .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 28px;scrollbar-width:none}
+  .body::-webkit-scrollbar{display:none}
+
+  /* summary */
+  .summary{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .summary .row{display:flex;justify-content:space-between;align-items:baseline}
+  .summary strong{font-size:18px;font-weight:700}
+  .summary span{font-size:13px;color:var(--sub);font-weight:600}
+  .bar{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#d9822f,var(--accent));transition:width 1s ease}
+
+  /* filter chips */
+  .chips{display:flex;gap:8px;margin:14px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;
+    background:var(--card);border:1.5px solid var(--line);color:var(--sub);transition:.15s}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+  /* badge grid (same badge look as the profile preview) */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .cell{display:block;width:100%;padding:10px 2px 8px;border-radius:14px;text-align:center;
+    animation:pop .35s ease backwards}
+  .cell:active{background:var(--bg-soft)}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}}
+  .badge{display:flex;flex-direction:column;align-items:center}
+  .hex{width:68px;height:76px;position:relative;display:grid;place-items:center;margin-bottom:6px}
+  .hex svg.shape{position:absolute;inset:0;width:100%;height:100%}
+  .hex svg.ico{width:28px;height:28px;position:relative;z-index:1}
+  .badge b{font-size:12.5px;font-weight:700}
+  .badge small{font-size:11px;color:var(--sub)}
+  .badge.complete small{color:var(--leaf)}
+  .badge .mini{width:52px;height:4px;background:var(--bg-soft);border-radius:99px;margin-top:4px;overflow:hidden}
+  .badge .mini span{display:block;height:100%;background:var(--accent)}
+  .empty{text-align:center;color:var(--sub);font-size:14px;padding:40px 0}
+
+  /* detail card */
+  .scrim{position:absolute;inset:0;z-index:10;background:rgba(74,52,38,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .detail{position:absolute;z-index:11;left:50%;top:50%;width:min(320px,calc(100% - 40px));background:var(--card);
+    border:1.5px solid var(--line);border-radius:24px;padding:26px 20px 24px;text-align:center;
+    box-shadow:0 20px 50px rgba(74,52,38,.3);
+    opacity:0;pointer-events:none;transform:translate(-50%,-46%) scale(.92);
+    transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .22s ease}
+  .detail.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .detail .hex{width:88px;height:98px;margin:0 auto 6px}
+  .detail .hex svg.ico{width:38px;height:38px}
+  .hex svg{overflow:visible}
+  /* artwork badges (PNG with its own name ribbon) */
+  .hex.art{width:100%;max-width:104px;height:auto;display:block;margin-bottom:4px}
+  .hex.art img{display:block;width:100%;height:auto}
+  /* shine sweep on artwork badges: a brightened copy of the image, revealed by a moving gradient mask */
+  .hex.art{position:relative}
+  .hex.art img.glint{position:absolute;inset:0;pointer-events:none;opacity:0;filter:brightness(2.4) saturate(.5);
+    -webkit-mask-image:linear-gradient(110deg,transparent 40%,#000 50%,transparent 60%);
+    mask-image:linear-gradient(110deg,transparent 40%,#000 50%,transparent 60%);
+    -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    -webkit-mask-position:100% 0;mask-position:100% 0}
+  /* pop-out bounce when tapped */
+  .hex.art.pop{animation:popout .5s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes popout{0%{transform:scale(1)}35%{transform:scale(1.2) rotate(-2deg)}65%{transform:scale(.96) rotate(1deg)}100%{transform:scale(1)}}  .hex.art.shine img.glint{animation:shine .75s ease-out}
+  @keyframes shine{
+    0%{opacity:1;-webkit-mask-position:100% 0;mask-position:100% 0}
+    100%{opacity:1;-webkit-mask-position:0% 0;mask-position:0% 0}}
+  .detail .hex.art{max-width:220px;margin:0 auto 6px}
+  .detail h2{font-size:19px;font-weight:700;margin-top:10px}
+  .detail p{font-size:14px;color:var(--sub);margin-top:6px}
+  .detail .status{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;border-radius:99px;
+    padding:3px 12px;border:1px solid var(--line);color:var(--sub)}
+  .detail .status.complete{color:var(--leaf);border-color:var(--leaf)}
+  .detail .status.progress{color:#d9822f;border-color:#d9822f}
+</style>
+</head>
+<body>
+<div class="screen" role="dialog" aria-modal="true" aria-labelledby="title">
+  <header class="hd">
+    <button class="icon-btn" id="backBtn" aria-label="Back to profile">
+      <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <h1 id="title">Achievements</h1>
+  </header>
+
+  <main class="body">
+    <section class="summary">
+      <div class="row"><strong id="sumText"></strong><span id="sumPct"></span></div>
+      <div class="bar"><i id="sumBar"></i></div>
+    </section>
+
+    <nav class="chips" id="chips" aria-label="Filter">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="complete">Complete</button>
+      <button class="chip" data-f="progress">In progress</button>
+      <button class="chip" data-f="locked">Locked</button>
+    </nav>
+
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Nothing here yet. Keep exploring!</p>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<script src="js/achievements-data.js"></script>
+<script>
+const L = Lalaangan, list = L.achievements, $ = id => document.getElementById(id);
+
+/* summary */
+const doneCount = list.filter(a => a.done).length;
+$("sumText").textContent = doneCount + " of " + list.length + " unlocked";
+$("sumPct").textContent = Math.round(doneCount / list.length * 100) + "%";
+requestAnimationFrame(() => setTimeout(() => $("sumBar").style.width = (doneCount / list.length * 100) + "%", 250));
+
+/* grid + filter */
+let filter = "all";
+function render() {
+  const shown = list.map((a, i) => ({ a, i })).filter(x => filter === "all" || L.achievementState(x.a) === filter);
+  $("grid").innerHTML = shown.map((x, n) =>
+    '<button class="cell" data-i="' + x.i + '" style="animation-delay:' + n * 30 + 'ms">' + L.badgeHTML(x.a, "g" + x.i) + '</button>').join("");
+  $("empty").hidden = shown.length > 0;
+}
+$("chips").onclick = e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  filter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach(b => b.classList.toggle("on", b === c));
+  render();
+};
+render();
+
+/* detail card */
+function showDetail(i) {
+  const a = list[i], st = L.achievementState(a);
+  const label = st === "complete" ? "Complete" : st === "locked" ? "Locked" : "In progress · " + a.progress + "/" + a.goal;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = L.badgeHTML(a, "gd");
+  $("detail").innerHTML = tmp.querySelector(".hex").outerHTML +
+    "<h2>" + a.name + "</h2><p>" + a.desc + '</p><span class="status ' + st + '">' + label + "</span>";
+  $("detail").classList.add("on"); $("scrim").classList.add("on");
+  setTimeout(() => L.shine($("detail")), 200);   /* shine again once the card has popped in */
+}
+function hideDetail() { $("detail").classList.remove("on"); $("scrim").classList.remove("on"); }
+$("grid").onclick = e => { const c = e.target.closest(".cell"); if (c) { L.shine(c); showDetail(+c.dataset.i); } };
+$("scrim").onclick = hideDetail;
+
+/* open / close */
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("is-open")));
+function close() {
+  if ($("detail").classList.contains("on")) return hideDetail();
+  document.body.classList.add("is-closing");
+  setTimeout(() => parent.postMessage({ source: "lalaangan-achievements", type: "close" }, "*"), 260);
+}
+$("backBtn").onclick = close;
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+</script>
+</body>
+</html>
+
+
+

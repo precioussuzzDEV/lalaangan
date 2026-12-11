@@ -1,0 +1,209 @@
+/* ============ Home screen ============
+   Colours, phone frame, header band and bottom nav: css/theme.css
+   Level + streak bar: css/status.css */
+.home {
+  background: var(--bg);
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .home { background: var(--backdrop); }
+}
+
+/* ---- Background scene (Home only; the loading screen keeps its own) ---- */
+.home__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #714e2a;   /* bg1's ground colour: fills any space below the picture */
+}
+/* js/home.js (alignScene) sizes and moves this so the land meets the creature's feet.
+   The values here are only the fallback before that runs. */
+.home__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.home__bg.is-aligned { inset: auto; object-fit: fill; }
+/* Grass layer: a little wider than the screen so its edges never show while it sways */
+.home__grass {
+  position: absolute;
+  left: -76.75%;
+  bottom: 8%;
+  width: 253.5%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: grass-sway 6s ease-in-out infinite alternate;
+}
+@keyframes grass-sway {
+  from { transform: skewX(-2.5deg); }
+  to   { transform: skewX(2.5deg); }
+}
+
+.home__main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;   /* Home is fixed: the info boxes don't scroll */
+}
+.home__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 24px;
+}
+.home small { color: var(--sub); font-size: 12px; }
+.home button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ".home button" above strips every button's background and border, which also
+   wiped the Lv circle. Restore it so it matches Quests and Collection (status.css). */
+.home .status__lv {
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+}
+
+/* room for the hanging "Lv" badge */
+.home .hd { padding-bottom: 20px; }
+/* no header band on Home: only the level and streak stay, floating on the screen */
+.home .hd { background: transparent; border-bottom: 0; }
+
+/* The creature stays put while the cards scroll up over it. `top` is set by js/home.js
+   (alignScene) to the creature's resting position; 150px is only the fallback. */
+.creature-wrap { text-align: center; margin-top: 6px; position: sticky; top: 150px; z-index: 1; }
+.home__body > :not(.creature-wrap) { position: relative; z-index: 2; }
+.creature { position: relative; width: 140px; height: 150px; margin: 0 auto 14px; }
+.creature i { position: absolute; background: var(--sil); display: block; }
+.creature__body { left: 40px; top: 0; width: 64px; height: 88px; transform: rotate(3deg); }
+.creature__arm { top: 28px; width: 34px; height: 5px; }
+.creature__arm--l { left: 0; transform: rotate(18deg); }
+.creature__arm--r { right: 0; transform: rotate(-18deg); }
+.creature__leg { top: 100px; width: 10px; height: 30px; }
+.creature__leg--l { left: 52px; }
+.creature__leg--r { left: 82px; }
+.creature-name { margin: 0; font-size: 18px; font-weight: 600; }
+.creature-name::before { content: "\201C"; }   /* “ */
+.creature-name::after  { content: "\201D"; }   /* ” */
+.creature-mood {
+  margin: 4px 0 0; font-size: 13px; font-weight: 400;
+  color: #fff;
+}
+
+.home .hiding {
+  display: flex; justify-content: space-between; align-items: center;
+  border: 1.5px dashed var(--line); border-radius: 12px;
+  padding: 12px 14px; font-size: 14px; text-align: left;
+  background: var(--card);   /* solid, so the creature doesn't show through while scrolling */
+}
+
+.card {
+  background: var(--card);
+  border: 0;
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);   /* soft shadow at the bottom, not too blurry */
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.stats { display: flex; justify-content: space-between; }
+.stats strong { display: block; font-size: 26px; font-weight: 600; margin-top: 2px; }
+.stats .right { text-align: right; }
+.goal-row { display: flex; justify-content: space-between; margin: 10px 0 4px; }
+.goal-bar { height: 8px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.goal-bar__fill { height: 100%; width: 0; background: var(--accent); transition: width 0.8s ease; }
+
+/* Distance walked box: orange #FFA72B. Text and the goal bar are darkened so they still read on orange. */
+.home .card--distance { background: #ffa72b; }
+.home .card--distance,
+.home .card--distance small,
+.home .card--distance strong { color: #2e1407; }   /* very dark brown: strongest contrast on orange */
+.home .card--distance small { font-weight: 700; }
+.home .card--distance .goal-bar { background: #fff7ea; border-color: #582b14; }
+.home .card--distance .goal-bar__fill { background: #582b14; }
+
+/* ---- Daily check in: 7 days in a row, day 7 gives the reward ---- */
+.checkin__head { display: flex; justify-content: space-between; }
+.checkin { margin-top: 12px; }
+/* 7 equal columns, each button centred in its own column, all on one line */
+.checkin__days { display: grid; grid-template-columns: repeat(6, 1fr) 1.6fr;   /* wider last column: room between day 6 and the reward picture */ align-items: center; justify-items: center; padding: 4px 0 6px; }
+/* Each day is a glossy game button like Quests (.btn-claim). Only today's number can be tapped. */
+.home .checkin__day {
+  width: 32px; height: 32px; padding: 0; box-sizing: border-box;
+  display: grid; place-items: center; line-height: 1;
+  font-family: var(--font-hand); font-size: 13px; font-weight: 800;
+  border-radius: 50%; transition: transform .08s, box-shadow .08s;
+}
+/* tap me: shiny green #2BD690 */
+.home .checkin__day.is-next {
+  color: #582b14;
+  background: linear-gradient(180deg, #6df0b9 0%, #2bd690 62%, #1fb878 62%, #19a56b 100%);
+  border: 3px solid #0b5a3c; box-shadow: 0 4px 0 #0b5a3c;
+  animation: checkin-shine 1.6s ease-in-out infinite;   /* it's time to check in: it shines */
+}
+.home .checkin__day.is-next:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b5a3c; animation: none; }
+@keyframes checkin-shine {
+  0%, 100% { filter: brightness(1);    box-shadow: 0 4px 0 #0b5a3c, 0 0 0 0 rgba(43, 214, 144, .6); }
+  50%      { filter: brightness(1.18); box-shadow: 0 4px 0 #0b5a3c, 0 0 14px 4px rgba(43, 214, 144, .85); }
+}
+/* already checked in: soft green */
+.home .checkin__day.is-done {
+  color: #1f4a3b; cursor: default;
+  background: linear-gradient(180deg, #a9dcc6 0%, #8ccdb3 62%, #6fb89c 62%, #62ad90 100%);
+  border: 3px solid #2f6b57; box-shadow: 0 4px 0 #2f6b57;
+}
+/* not yet: flat grey */
+.home .checkin__day.is-locked {
+  color: #5a5442; cursor: default;
+  background: linear-gradient(180deg, #d8d2c2 0%, #c9c2b0 62%, #b3ab96 62%, #a9a18c 100%);
+  border: 3px solid #6b6350; box-shadow: 0 4px 0 #6b6350;
+}
+/* day 7: just the reward picture (no box), a bit bigger, with a shine */
+.home .checkin__day[data-day="7"] {
+  background: none; border: 0; box-shadow: none; overflow: visible;
+}
+.home .checkin__day[data-day="7"]:active:not(:disabled) { transform: scale(.92); box-shadow: none; }
+.home .checkin__day[data-day="7"].is-next { animation: none; }   /* no round glow behind the picture */
+.home .checkin__day img {
+  width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  transform: scale(1.8);
+  filter: drop-shadow(0 2px 1.5px rgba(74, 52, 38, .55));   /* shadow under the picture */
+}
+.home .checkin__day.is-locked img { opacity: .8; }
+/* the picture shines only when it is time to claim it (the shadow stays) */
+.home .checkin__day.is-next img { animation: reward-shine 1.6s ease-in-out infinite; }
+@keyframes reward-shine {
+  0%, 100% { filter: brightness(1)   drop-shadow(0 2px 1.5px rgba(74, 52, 38, .55)) drop-shadow(0 0 2px rgba(255, 214, 90, .5)); }
+  50%      { filter: brightness(1.3) drop-shadow(0 2px 1.5px rgba(74, 52, 38, .55)) drop-shadow(0 0 9px rgba(255, 214, 90, 1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .checkin__day.is-next, .home .checkin__day img { animation: none !important; }
+}
+
+.home .place {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  background: var(--card); border: 0; box-shadow: 0 4px 3px rgba(74, 52, 38, .3);
+  border-radius: var(--radius); padding: 12px 14px;
+}
+.place__text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.place__text strong { font-family: "Nunito", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+
+/* Nunito (via --font-hand) for the highlighted values. */
+.home .stats strong,
+.home .creature-name,
+.home .status__badge,
+.home .status__streak,
+.home .hiding {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  letter-spacing: var(--hand-tracking);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-bar__fill, .track__fill { transition: none; }
+  .home__grass { animation: none; }
+}

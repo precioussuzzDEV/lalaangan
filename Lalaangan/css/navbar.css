@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Lalaangan — bottom navigation (the ONLY place its look is defined)
+   Loaded by Home, Collection, Map, Quests and Profile, so the bar is identical
+   on every screen. Colours are written out here on purpose: Map does not load
+   theme.css. To change the nav, change it here.
+   ========================================================================== */
+.nav {
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 8px 4px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #fff0d1;
+  border-top: 1px solid #e4cfae;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.2;
+}
+
+/* Cream glow at the bottom of the screen, fading out upward, BEHIND all content
+   (every screen except Map). isolate = the -1 layer stays inside the screen frame,
+   above its background and below everything else. */
+.shell:not(.loading-screen) { isolation: isolate; }
+.shell:not(.loading-screen)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 250px;
+  z-index: -1;
+  background: linear-gradient(to top, #fff0d1 70px, rgba(255, 240, 209, 0));   /* solid up to the top of the nav, then fades */
+  pointer-events: none;
+}
+/* Home: the scenery picture is the background, so the glow goes just above it
+   (still under the creature and boxes, which sit at z-index 1+) */
+.shell.home__inner::after,
+.shell:has(> .scene)::after { z-index: 0; }   /* Collection, Quests, Profile: same, above their scene picture */
+body[data-page="map"] .shell::after { display: none; }
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 64px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #8c7561;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-item svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* hand-drawn icon images: dimmed when off, full colour when on */
+.nav-item img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: contain;
+  opacity: .5;
+  transition: opacity .2s, transform .2s;
+}
+.nav-item.is-on img { opacity: 1; transform: scale(1.08); }
+
+.nav-item.is-on { color: #4a3426; font-weight: 500; }

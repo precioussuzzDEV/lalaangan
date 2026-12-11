@@ -1,0 +1,390 @@
+/* Lalaangan · Map screen · Variation B "Community Map"
+   Full-screen night map with filterable community landmarks (SDG 11) and
+   health spots (SDG 3). Joystick bottom-left, daily walk quest card, info sheet. */
+:root {
+  --night: #f9ecd9;
+  --panel: rgba(255, 247, 234, 0.92);
+  --panel-solid: #fff7ea;
+  --panel-2: #f3e2c7;
+  --ink: #4a3426;
+  --muted: #8c7561;
+  --lantern: #ffa72b;
+  --lantern-deep: #d9822f;
+  --jade: #3f9f80;
+  --sky: #4f8fc4;
+  --line: rgba(74, 52, 38, 0.16);
+  --creature: #cdb591;
+  --display: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --tab-h: 66px;
+  color-scheme: light;
+}
+
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--body);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--lantern); outline-offset: 3px; }
+
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Match the phone frame used by the other screens (see theme.css .shell) */
+@media (min-width: 640px) {
+  html, body { height: auto; min-height: 100vh; }
+  body {
+    align-items: center;
+    box-sizing: border-box;
+    padding: 24px 12px;
+    background: #fff0d1;
+  }
+  .app {
+    width: 420px;
+    max-width: none;
+    height: 820px;
+    max-height: calc(100vh - 48px);
+    border: 0;
+    border-radius: 32px;
+    box-shadow: 0 24px 60px rgba(120, 80, 30, .25);
+  }
+}
+
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 70% at 50% 44%, transparent 55%, rgba(249, 236, 217, 0.55) 100%);
+}
+
+/* Player character is drawn on the canvas (js/jelly-sprite.js) */
+
+/* ---------- Top HUD ---------- */
+.hud-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 78px 14px 0;
+  pointer-events: none;   /* the empty middle must not block dragging the map; buttons turn it back on */
+}
+.hud-top > * { pointer-events: auto; }
+.level {
+  flex: none;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  line-height: 1;
+  background:
+    radial-gradient(circle at center, var(--panel-solid) 58%, transparent 60%),
+    conic-gradient(var(--lantern) 0 68%, rgba(74, 52, 38, 0.12) 68% 100%);
+}
+.level span { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; color: var(--muted); }
+.level b { font-family: var(--display); font-size: 1.25rem; color: var(--lantern); }
+
+/* ---------- Joystick ---------- */
+.stick {
+  position: absolute;
+  right: 16px;
+  bottom: calc(var(--tab-h) + 18px);
+  width: 118px; height: 118px;
+  border-radius: 50%;
+  /* same glossy game-button look as the other buttons: thick border and a hard bottom lip */
+  background: linear-gradient(180deg, #fff7ea 0%, #f1e2c8 62%, #e4cfae 62%, #d9c19b 100%);
+  border: 3px solid #7a5c3e;
+  box-shadow: 0 4px 0 #7a5c3e;
+  touch-action: none;
+}
+.stick .ring {
+  position: absolute; inset: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(122, 92, 62, 0.35);
+}
+.knob {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, #a3e0f2 0%, #67c9e8 62%, #4db3d4 62%, #3fa3c6 100%);   /* same blue as the Map buttons */
+  border: 3px solid #1f5f78;
+  box-sizing: border-box;
+  box-shadow: 0 4px 0 #1f5f78;
+}
+.stick.active { border-color: #7a5c3e; }
+
+/* ---------- Bottom nav: look is in css/navbar.css, here only its position ---------- */
+.app > .nav { position: absolute; left: 0; right: 0; bottom: 0; }
+/* Same glossy golden button as "Claim" on the Quests screen (.btn-claim in css/quests.css) */
+.primary {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 22px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(180deg, #a3e0f2 0%, #67c9e8 62%, #4db3d4 62%, #3fa3c6 100%);
+  border: 3px solid #1f5f78;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #1f5f78;
+  transition: transform .08s, box-shadow .08s;
+}
+.primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #1f5f78; }
+
+
+@keyframes pop-mid { from { transform: scale(0.88); opacity: 0; } }
+@keyframes rise { from { transform: translateY(24px) scale(0.96); opacity: 0; } }
+
+/* ---------- Filter chips ---------- */
+/* Round floating buttons (FABs) stacked down the left side: All, Creatures, Community, Health */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+.fab {
+  --c: var(--muted);            /* icon colour when off, fill colour when on */
+  --on-ink: #fff;               /* icon colour when on */
+  flex: none;
+  width: 46px; height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid; place-items: center;
+  color: var(--c);
+  box-shadow: 0 4px 12px rgba(120, 80, 30, 0.22);
+  transition: transform .12s, background-color .15s, color .15s;
+}
+.fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fab svg.solid { fill: currentColor; stroke: none; }
+.fab:active { transform: scale(.92); }
+.fab-all      { --c: var(--ink); }
+.fab-creature { --c: var(--lantern-deep); --on-ink: #2a1606; }
+.fab-landmark { --c: var(--sky); }
+.fab-health   { --c: var(--jade); }
+.fab[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--on-ink); }
+.fab-all[aria-pressed="true"] { --on-ink: var(--panel-solid); }
+
+.compass {
+  position: absolute;
+  right: 18px;
+  top: 138px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--panel);
+  border: 0;
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);
+}
+.compass svg { width: 30px; height: 30px; }
+.compass .n { fill: var(--lantern); }
+.compass .s { fill: var(--muted); opacity: 0.5; }
+.compass span { position: absolute; top: -9px; font-size: 0.6rem; font-weight: 800; color: var(--lantern); }
+
+/* ---------- Zoom control (left side) ---------- */
+.zoom {
+  position: absolute;
+  left: 14px;
+  bottom: calc(var(--tab-h) + 18px);
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-radius: 22px;
+  background: var(--panel);
+  border: 0;
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);
+}
+.zoom-btn {
+  width: 36px; height: 36px;
+  border: 0;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: transparent;
+}
+.zoom-btn:active { background: var(--panel-2); }
+.zoom-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.zoom-btn:disabled svg { stroke: var(--muted); opacity: 0.4; }
+.zoom-track {
+  position: relative;
+  width: 4px; height: 44px;
+  border-radius: 999px;
+  background: rgba(74, 52, 38, 0.15);
+  overflow: hidden;
+}
+.zoom-level {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  border-radius: inherit;
+  background: var(--lantern);
+  transition: height 0.2s;
+}
+
+/* ---------- Stats strip (top) ---------- */
+.quest {
+  position: absolute;
+  top: 12px; left: 12px; right: 12px;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 0;
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);   /* soft shadow at the bottom, not too blurry */
+}
+.stat { flex: 1; display: grid; justify-items: center; line-height: 1.1; }
+.stat b { font-family: var(--display); font-size: 1.25rem; color: var(--lantern); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.demo {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer;
+}
+.demo i { width: 7px; height: 7px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 8px var(--jade); }
+/* ---------- Info sheet ---------- */
+.sheet {
+  /* centred in the middle of the screen (inset + auto margins, so the animation can use transform) */
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(300px, calc(100% - 64px));
+  height: fit-content;
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  border-radius: 20px;
+  border: 0;
+  z-index: 5;
+  padding: 12px 14px 14px;
+  background: linear-gradient(180deg, #fffaf0, #fff7ea);   /* solid cream */
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);
+  animation: pop-mid 0.28s cubic-bezier(.2, .9, .3, 1.15);
+}
+.sheet .close {
+  position: absolute; top: 8px; right: 10px;
+  width: 32px; height: 32px;
+  border: 0; border-radius: 50%;
+  background: var(--panel-2);
+  font-size: 1.2rem; line-height: 1;
+}
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(79, 143, 196, 0.15);
+  color: var(--sky);
+}
+.tag.health { background: rgba(63, 159, 128, 0.15); color: var(--jade); }
+.tag.creature { background: rgba(217, 130, 47, 0.15); color: var(--lantern-deep); }
+.sheet h2 {
+  margin: 8px 40px 4px 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.sheet p { margin: 0 0 12px; font-size: 0.88rem; line-height: 1.5; color: #6b5444; }
+.sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.meta { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* fixed width, so the label change ("Claim Creature" -> "Checked in") never resizes the button */
+.sheet .primary { width: 170px; padding: 10px 8px; white-space: nowrap; text-align: center; }
+/* "too far away" and "already done" keep the same shape, just in grey / green */
+.primary:disabled { background: linear-gradient(180deg, #d8d2c2 0%, #c9c2b0 62%, #b3ab96 62%, #a9a18c 100%); border-color: #6b6350; box-shadow: 0 4px 0 #6b6350; color: #5a5442; cursor: default; }
+.primary.done { background: linear-gradient(180deg, #a9dcc6 0%, #8ccdb3 62%, #6fb89c 62%, #62ad90 100%); border-color: #2f6b57; box-shadow: 0 4px 0 #2f6b57; color: #1f4a3b; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 140px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--panel-solid);
+  border: 0;
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  z-index: 20;
+  animation: rise 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===== MapLibre version additions ===== */
+#map { z-index: 0; background: var(--night); }
+#player { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.vignette { z-index: 4; }
+.hud-top, .zoom, .compass, .stick, .quest { z-index: 6; }
+.sheet { z-index: 8; }
+.maplibregl-canvas { outline: none; }
+.maplibregl-ctrl-attrib { font-size: 10px; background: rgba(255, 247, 234, 0.75) !important; color: var(--muted) !important; }
+.maplibregl-ctrl-attrib a { color: var(--muted) !important; }
+.maplibregl-ctrl-bottom-right { bottom: calc(var(--tab-h) + 4px); }
+
+/* Pins (HTML markers) */
+.pin { position: relative; width: 34px; height: 42px; cursor: pointer; filter: drop-shadow(0 3px 4px rgba(120, 80, 30, 0.35)); }
+.pin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pin .drop { fill: var(--sky); }
+.pin .glyph { fill: var(--sky); }
+.pin.health .drop, .pin.health .glyph { fill: var(--jade); }
+.pin.done .drop, .pin.done .glyph { fill: rgba(74, 52, 38, 0.45); }
+.pin.active { transform: scale(1.12); transform-origin: 50% 100%; }
+.pin .tag-label {
+  position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; padding: 2px 8px; border-radius: 10px;
+  font: 700 12px/1.5 var(--body); color: var(--ink); background: rgba(255, 247, 234, 0.92);
+  pointer-events: none;
+}
+.cpin {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  font: 800 17px/1 var(--display); color: var(--lantern-deep);
+  background: #fff7ea; border: 2px solid var(--lantern-deep);
+  animation: cpulse 1.8s ease-in-out infinite;
+}
+.cpin.done { background: var(--lantern); color: #3b2410; animation: none; width: 24px; height: 24px; font-size: 14px; }
+.cpin.active { border-width: 3px; }
+@keyframes cpulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240, 160, 75, 0.55); }
+  50% { box-shadow: 0 0 0 14px rgba(240, 160, 75, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .cpin { animation: none; } }
+
+/* no backdrop blur over the moving map (it made scrolling choppy); a little more opaque instead */
+.stick { background: rgba(255, 247, 234, 0.8); }
+.fab, .zoom, .compass { background: rgba(255, 247, 234, 0.95); }
+.quest { background: rgba(255, 247, 234, 0.95); }
+
+/* cozy map: hidden until js/map.js has recoloured it, then fades in */
+#map { opacity: 0; transition: opacity .5s ease; background: #d5e6b6; }
+#map.styled { opacity: 1; }
+.vignette { background: radial-gradient(ellipse 85% 75% at 50% 44%, transparent 55%, rgba(236, 214, 170, 0.45) 100%); }

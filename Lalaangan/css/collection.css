@@ -1,0 +1,281 @@
+/* ==========================================================================
+   Lalaangan — Collection screen
+   Colours, the phone frame, header band and bottom nav: css/theme.css
+   ========================================================================== */
+
+/* --- Scrolling area -------------------------------------------------------- */
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* While the detail sheet is open the grid behind it stays put */
+body.sheet-open .screen { overflow-y: hidden; }
+
+/* --- Header ---------------------------------------------------------------- */
+.hd { background: transparent; border-bottom: 0; }   /* no header band: the scene shows through */
+.hd-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h1 { font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+
+.count { font-size: 14px; color: var(--sub); white-space: nowrap; }
+
+/* --- Filter chips ---------------------------------------------------------- */
+.chips { display: flex; gap: 8px; margin-top: 14px; }
+
+.chips button {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);   /* filled, so it reads over the scene */
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.chips button:hover { border-color: var(--sub); }
+
+.chips button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1505;
+  font-weight: 500;
+}
+
+/* --- Filter button and panel ----------------------------------------------- */
+.chips-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.chips-row .chips { margin-top: 0; }
+
+.empty { grid-column: 1 / -1; padding: 30px 0; text-align: center; font-size: 14px; color: var(--sub); }
+
+/* --- Creature grid --------------------------------------------------------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 18px 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 16px 10px 14px;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: var(--card);
+  border: 0;
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3);   /* soft shadow at the bottom, not too blurry */
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* Discovered cards also glow amber */
+.card.is-found {
+  box-shadow: 0 4px 3px rgba(74, 52, 38, .3), 0 0 18px -6px var(--accent);
+}
+
+.card:active { transform: scale(.98); }
+
+.card .name { margin-top: 8px; font-size: 14px; font-weight: 500; }
+
+
+.card .clue {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+
+.card .card-species { margin-top: 2px; font-size: 11px; color: var(--sub); }
+
+.card.is-locked .name { color: var(--sub); font-weight: 400; }
+
+/* --- Detail sheet ---------------------------------------------------------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: rgba(74, 52, 38, .4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.overlay.is-open { opacity: 1; pointer-events: auto; }
+
+/* The creature card pops up in the middle of the screen (it used to slide up from the bottom) */
+.sheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 9;
+  box-sizing: border-box;
+  width: calc(100% - 36px);
+  max-height: 86%;
+  overflow-y: auto;
+  padding: 16px 20px 26px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 18px 50px rgba(74, 52, 38, .35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(.88);
+  transition: transform .22s cubic-bezier(.2, .9, .3, 1.2), opacity .18s ease, visibility 0s .22s;
+}
+
+.sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+  transition: transform .22s cubic-bezier(.2, .9, .3, 1.2), opacity .18s ease, visibility 0s;
+}
+
+.sheet-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sheet-art { display: flex; justify-content: center; margin: 12px 0 6px; }
+
+.sheet h2 { font-size: 21px; font-weight: 600; text-align: center; }
+
+.name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rename-btn {
+  width: 28px;
+  height: 28px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--sub);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.rename-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+.species { margin-top: 4px; font-size: 13px; text-align: center; color: var(--sub); }
+
+.rename-form { display: flex; gap: 8px; margin: 0 40px; }
+
+.rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+}
+
+.rename-save,
+.rename-cancel {
+  font: inherit;
+  font-size: 13px;
+  padding: 0 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.rename-save { color: #1a1505; background: var(--accent); border: 0; font-weight: 500; }
+.rename-cancel { color: var(--ink); background: transparent; border: 1px solid var(--line); }
+
+.badge {
+  display: block;
+  width: max-content;
+  margin: 8px auto 0;
+  padding: 4px 14px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--sub);
+}
+
+.label { margin-top: 16px; font-size: 12px; color: var(--sub); }
+
+.value { margin-top: 3px; font-size: 14px; line-height: 1.55; }
+
+.clue-box {
+  margin-top: 16px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+}
+
+.clue-box b { color: var(--accent); font-weight: 500; }
+
+.sheet-btn {
+  display: block;
+  width: 200px;              /* fixed, so the label change never resizes it */
+  box-sizing: border-box;
+  white-space: nowrap;
+  margin: 18px auto 0;
+  padding: 10px 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  font-weight: 800;
+  color: #4a2a05;
+    position: relative;
+  /* glossy golden game button: bright top, darker amber lower lip, dark outline */
+  background: linear-gradient(180deg, #ffc94a 0%, #ffb21c 62%, #e58a0a 62%, #d97a06 100%);
+  border: 3px solid #5a3208;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #5a3208;
+  cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+}
+.sheet-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #5a3208; }
+.sheet-btn:disabled {         /* "Currently on Home screen" */
+  background: linear-gradient(180deg, #d8d2c2 0%, #c9c2b0 62%, #b3ab96 62%, #a9a18c 100%);
+  border-color: #6b6350;
+  box-shadow: 0 4px 0 #6b6350;
+  color: #5a5442;
+  text-shadow: none;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay, .sheet, .card { transition: none; }
+}

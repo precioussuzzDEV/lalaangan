@@ -1,0 +1,48 @@
+/* ==========================================================================
+   Lalaangan — background scene for the tab screens (Collection, Quests, Profile)
+   Sky picture (bg1) with the grass swaying on top. Home has its own version in
+   css/home.css because it lines the land up with the creature's feet.
+   Markup: put this as the FIRST child of .shell
+     <div class="scene" aria-hidden="true">
+       <img class="scene__bg" src="assets/images/bg1.png" alt="">
+       <img class="scene__grass" src="assets/images/grass.png" alt="">
+     </div>
+   ========================================================================== */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #714e2a;   /* bg1's ground colour */
+}
+.scene__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+.scene__grass {
+  position: absolute;
+  left: -76.75%;
+  bottom: 8%;
+  width: 253.5%;
+  max-width: none;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: scene-sway 6s ease-in-out infinite alternate;
+}
+@keyframes scene-sway {
+  from { transform: skewX(-2.5deg); }
+  to   { transform: skewX(2.5deg); }
+}
+
+/* the screen's content sits above the scene */
+.shell > .screen,
+.shell > .app { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__grass { animation: none; }
+}
